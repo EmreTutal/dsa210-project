@@ -1,0 +1,2 @@
+{"timestamp": "2026-07-01T11:00:00.000Z", "ordinal": 0, "type": "session_meta", "payload": {"id": "thread-2", "session_id": "thread-1", "timestamp": "2026-07-01T10:00:00.000Z", "cwd": "/tmp/demo-app", "source": {"subagent": {"other": "guardian"}}}}
+{"timestamp": "2026-07-01T11:00:01.000Z", "ordinal": 1, "type": "response_item", "payload": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": "Review this diff."}]}}

@@ -1,0 +1,176 @@
+[
+ {
+  "id": "conv-chatgpt-1",
+  "title": "synthetic",
+  "create_time": 1750000000,
+  "current_node": "a3",
+  "default_model_slug": "gpt-y",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null
+   },
+   "u1": {
+    "id": "u1",
+    "message": {
+     "id": "u1",
+     "author": {
+      "role": "user",
+      "name": null
+     },
+     "create_time": 1750000000,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Write a haiku about autumn leaves."
+      ]
+     },
+     "metadata": {}
+    },
+    "parent": "root"
+   },
+   "a1t": {
+    "id": "a1t",
+    "message": {
+     "id": "a1t",
+     "author": {
+      "role": "assistant",
+      "name": null
+     },
+     "create_time": 1750000005,
+     "content": {
+      "content_type": "thoughts",
+      "thoughts": []
+     },
+     "metadata": {
+      "model_slug": "gpt-x"
+     }
+    },
+    "parent": "u1"
+   },
+   "a1": {
+    "id": "a1",
+    "message": {
+     "id": "a1",
+     "author": {
+      "role": "assistant",
+      "name": null
+     },
+     "create_time": 1750000010,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Leaves drift slowly down."
+      ]
+     },
+     "metadata": {
+      "model_slug": "gpt-x"
+     }
+    },
+    "parent": "a1t"
+   },
+   "u2": {
+    "id": "u2",
+    "message": {
+     "id": "u2",
+     "author": {
+      "role": "user",
+      "name": null
+     },
+     "create_time": 1750000060,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "No, I meant a haiku in Turkish."
+      ]
+     },
+     "metadata": {}
+    },
+    "parent": "a1"
+   },
+   "a2": {
+    "id": "a2",
+    "message": {
+     "id": "a2",
+     "author": {
+      "role": "assistant",
+      "name": null
+     },
+     "create_time": 1750000070,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Yapraklar düşer."
+      ]
+     },
+     "metadata": {
+      "model_slug": "gpt-x"
+     }
+    },
+    "parent": "u2"
+   },
+   "a2b": {
+    "id": "a2b",
+    "message": {
+     "id": "a2b",
+     "author": {
+      "role": "assistant",
+      "name": null
+     },
+     "create_time": 1750000090,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Sonbahar rüzgarı."
+      ]
+     },
+     "metadata": {
+      "model_slug": "gpt-x"
+     }
+    },
+    "parent": "u2"
+   },
+   "u1b": {
+    "id": "u1b",
+    "message": {
+     "id": "u1b",
+     "author": {
+      "role": "user",
+      "name": null
+     },
+     "create_time": 1750000200,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Write a haiku about autumn leaves, in Turkish."
+      ]
+     },
+     "metadata": {}
+    },
+    "parent": "root"
+   },
+   "a3": {
+    "id": "a3",
+    "message": {
+     "id": "a3",
+     "author": {
+      "role": "assistant",
+      "name": null
+     },
+     "create_time": 1750000210,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Kızıl yapraklar."
+      ]
+     },
+     "metadata": {
+      "model_slug": "gpt-y"
+     }
+    },
+    "parent": "u1b"
+   }
+  }
+ }
+]
