@@ -1,0 +1,3 @@
+#!/bin/sh
+# Privacy guard: blocks commits that could leak personal conversation data.
+exec python3 "$(git rev-parse --show-toplevel)/scripts/privacy_guard.py"

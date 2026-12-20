@@ -222,3 +222,26 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 project-instructions.pdf
+
+# ---------------------------------------------------------------------------
+# DSA 210 / miscomm: personal conversation data must never enter this repo.
+# Raw and processed data live outside the repo in ~/dsa210-private/.
+# These patterns are a second line of defence; scripts/privacy_guard.py is the first.
+# ---------------------------------------------------------------------------
+data/
+private/
+*.parquet
+*.sqlite
+*.sqlite-*
+*.db
+*.vscdb
+*.jsonl
+*.zst
+conversations*.json
+Etkinliğim.json
+MyActivity*.json
+*.pkl
+.DS_Store
+# Synthetic, hand-written test fixtures are allowed (still scanned by the privacy guard).
+!tests/fixtures/**/*.jsonl
+!tests/fixtures/**/*.json
