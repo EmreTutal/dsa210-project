@@ -53,3 +53,11 @@ def test_guard_allows_clean_files_and_fixtures():
     assert guard.check("README.md", b"Results are reported as aggregates only.", set()) == []
     assert guard.check("tests/fixtures/raw/codex/x.jsonl", b'{"type": "session_meta"}', set()) == []
     assert guard.check("tests/fixtures/raw/chatgpt/conversations-000.json", b"[]", set()) == []
+
+
+def test_allowlisted_phrases_are_exempt(tmp_path):
+    title = "a longitudinal cross platform study of human ai interaction and conversational repair"
+    allow = tmp_path / ".privacy-allowlist"
+    allow.write_text("# approved public phrases\n" + title + "\n")
+    fp = guard.shingle_hashes(title) - guard.allowlisted_hashes(allow)
+    assert guard.check("README.md", title.encode(), fp) == []

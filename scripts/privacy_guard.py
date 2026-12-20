@@ -11,6 +11,9 @@ Blocks a commit when any staged file
      The index lives outside the repo (~/dsa210-private/fingerprints/) and holds
      only truncated SHA-256 digests, never text.
 
+Phrases the author deliberately publishes (e.g. the project title) are listed in
+`.privacy-allowlist` at the repo root; their shingles are exempt from check 5.
+
 Standard library only, so it runs under any system Python (>=3.8).
 Override for a reviewed false positive: PRIVACY_GUARD_ALLOW=1 git commit ...
 """
@@ -26,6 +29,7 @@ from pathlib import Path
 
 PRIVATE_DIR = Path(os.environ.get("DSA210_PRIVATE_DIR", Path.home() / "dsa210-private"))
 FINGERPRINTS = PRIVATE_DIR / "fingerprints" / "prompt_shingles.txt"
+ALLOWLIST_NAME = ".privacy-allowlist"
 SHINGLE = 10
 MAX_BYTES = 3_000_000
 
@@ -111,10 +115,22 @@ def check(path: str, blob: bytes, fingerprints: set[str] | None) -> list[str]:
     return problems
 
 
+def allowlisted_hashes(path: Path) -> set[str]:
+    """Shingles of phrases approved for publication (one phrase per line, # comments)."""
+    if not path.exists():
+        return set()
+    out: set[str] = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.strip() and not line.lstrip().startswith("#"):
+            out |= shingle_hashes(line)
+    return out
+
+
 def main() -> int:
     fingerprints = None
     if FINGERPRINTS.exists():
-        fingerprints = set(FINGERPRINTS.read_text().split())
+        root = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip())
+        fingerprints = set(FINGERPRINTS.read_text().split()) - allowlisted_hashes(root / ALLOWLIST_NAME)
     else:
         print(f"[privacy-guard] note: no fingerprint index at {FINGERPRINTS}; verbatim-leak check skipped")
     failed = False

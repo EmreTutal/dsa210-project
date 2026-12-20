@@ -94,9 +94,11 @@ def fig_monthly_volume(ana: pd.DataFrame) -> None:
     for p in PLATFORMS:
         ax.bar(x, counts[p], 0.78, bottom=bottom, color=COLOR[p], label=LABEL[p], edgecolor=SURFACE, linewidth=0.9)
         bottom += counts[p].to_numpy()
-    agentic_start = list(counts.index).index("2026-04")
-    ax.axvline(agentic_start - 0.5, color=TEXT_2, linewidth=0.8)
-    ax.text(agentic_start - 0.3, bottom.max() * 0.62, "Apr 2026:\nagentic coding\ntools adopted", color=TEXT_2, fontsize=9, va="top")
+    if "2026-04" in counts.index:
+        agentic_start = list(counts.index).index("2026-04")
+        ax.axvline(agentic_start - 0.5, color=TEXT_2, linewidth=0.8)
+        ax.text(agentic_start - 0.3, bottom.max() * 0.62, "Apr 2026:\nagentic coding\ntools adopted",
+                color=TEXT_2, fontsize=9, va="top")
     ax.set_xticks(x[::2], [m for m in counts.index[::2]], rotation=0, fontsize=8.5)
     ax.set_ylabel("prompts per month")
     ax.yaxis.grid(True, color=GRID, linewidth=0.6)
@@ -176,14 +178,17 @@ def fig_conversation_length(ana: pd.DataFrame) -> None:
     _save(fig, "fig03_conversation_length.png")
 
 
-def fig_language(ana: pd.DataFrame) -> None:
+def fig_language(ana: pd.DataFrame, min_month_n: int = 30) -> None:
     det = ana[ana.lang != "und"]
     share = det.groupby("month").lang.value_counts(normalize=True).unstack(fill_value=0)
     n = det.groupby("month").size()
-    share = share[n >= 30]  # months with too few prompts are not plotted
+    share = share[n >= min_month_n]  # months with too few prompts are not plotted
     _table(pd.concat([share.round(3), n.rename("n_detected")], axis=1), "language_share_by_month.csv")
     by_platform = ana.groupby("platform").lang.value_counts(normalize=True).unstack(fill_value=0).reindex(PLATFORMS)
     _table(by_platform.round(3), "language_share_by_platform.csv")
+    if share.empty or "tr" not in share:
+        print("  (language figure skipped: no month with enough prompts)")
+        return
 
     fig, ax = plt.subplots(figsize=(11, 4.2))
     x = np.arange(len(share))
@@ -196,7 +201,7 @@ def fig_language(ana: pd.DataFrame) -> None:
     ax.set_axisbelow(True)
     last = share["tr"].iloc[-1] * 100
     ax.annotate(f"{last:.0f}%", (x[-1], last), xytext=(6, 0), textcoords="offset points", va="center", fontsize=9)
-    _titles(ax, "After an English-first start, about four in five prompts are in Turkish",
+    _titles(ax, "After an English-first start, about three in four prompts are in Turkish",
             "Share of language-identifiable prompts written in Turkish (rest: English or mixed); months with ≥30 prompts")
     _save(fig, "fig04_turkish_share_by_month.png")
 
@@ -232,6 +237,6 @@ def run_eda(df: pd.DataFrame) -> None:
     fig_monthly_volume(ana)
     fig_prompt_length(ana)
     fig_conversation_length(ana)
-    fig_language(ana)
+    fig_language(ana, min_month_n=30 if len(ana) > 1000 else 1)
     fig_rhythm(ana)
     print(f"EDA written to {config.FIGURES_DIR} and {config.TABLES_DIR}")

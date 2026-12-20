@@ -15,9 +15,10 @@ PROCESSED_DIR = PRIVATE_DIR / "processed"
 SECRETS_DIR = PRIVATE_DIR / "secrets"
 FINGERPRINT_FILE = PRIVATE_DIR / "fingerprints" / "prompt_shingles.txt"
 
-# Public, aggregate-only outputs.
-FIGURES_DIR = REPO_ROOT / "reports" / "figures"
-TABLES_DIR = REPO_ROOT / "reports" / "tables"
+# Public, aggregate-only outputs (override for demo runs on synthetic data).
+REPORTS_DIR = Path(os.environ.get("DSA210_REPORTS_DIR", REPO_ROOT / "reports"))
+FIGURES_DIR = REPORTS_DIR / "figures"
+TABLES_DIR = REPORTS_DIR / "tables"
 
 # Analysis window (pre-registered). The study was conceived on 2026-12-19 (Istanbul);
 # everything from that day on is excluded to avoid reactivity.
