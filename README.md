@@ -87,7 +87,7 @@ src/miscomm/
   privacy.py       pseudonymisation, redaction, fingerprints
   items.py         what every annotator sees for one turn (author and LLMs alike)
   features.py      Specificity Index: frozen Turkish / English lexicons
-  annotate.py      three-vendor LLM panel (zero-retention endpoints, dry run by default)
+  annotate.py      three-vendor LLM panel through tool-free, isolated CLIs (dry run by default)
   gold.py          gold sample (400, stratified) and append-only label log
   label_app.py     local, blind hand-labelling tool
 scripts/privacy_guard.py   pre-commit guard (installed via .githooks/)

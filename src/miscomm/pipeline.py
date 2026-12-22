@@ -4,7 +4,7 @@ ingest  raw snapshot -> ~/dsa210-private/processed/turns.parquet (+ fingerprint 
 eda     turns.parquet -> reports/figures/*.png + reports/tables/*.csv (aggregates only)
 gold-sample  draw and freeze the 400-item gold sample (once)
 label   open the local labelling tool; --round 2 re-labels the retest items
-annotate     LLM annotation through OpenRouter; a dry run unless --send is given
+annotate     LLM annotation through the vendors' CLIs; a dry run unless --send is given
 """
 from __future__ import annotations
 
@@ -57,7 +57,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--task", choices=["repair", "prompt"], default="repair", help="what to annotate (annotate)")
     ap.add_argument("--scope", choices=["dev", "all"], default="dev", help="100 dev items or every item (annotate)")
     ap.add_argument("--vendors", nargs="*", help="subset of the panel (annotate)")
-    ap.add_argument("--max-cost", type=float, default=1.0, help="stop at this many USD per run (annotate)")
+    ap.add_argument("--max-batches", type=int, help="calls per model in this run (annotate)")
     ap.add_argument("--send", action="store_true", help="really send redacted text to the providers (annotate)")
     args = ap.parse_args(argv)
     if args.command in ("ingest", "all"):
@@ -84,7 +84,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "annotate":
         from . import annotate
 
-        annotate.run(load_turns(), args.task, args.scope, args.vendors, args.max_cost, args.send)
+        annotate.run(load_turns(), args.task, args.scope, args.vendors, args.max_batches, args.send)
 
 
 if __name__ == "__main__":
