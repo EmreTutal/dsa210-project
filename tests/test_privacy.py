@@ -49,6 +49,19 @@ def test_guard_blocks_risky_content():
     assert guard.check("README.md", f"open {HOME}Desktop/file".encode(), None)
 
 
+def test_guard_blocks_when_the_fingerprint_index_is_missing(tmp_path, monkeypatch):
+    index = tmp_path / "prompt_shingles.txt"
+    monkeypatch.delenv("PRIVACY_GUARD_ALLOW", raising=False)
+    monkeypatch.setattr(guard, "FINGERPRINTS", index)
+    monkeypatch.setattr(guard, "staged_files", lambda: ["README.md"])
+    monkeypatch.setattr(guard, "staged_blob", lambda path: b"Aggregates only.")
+    assert guard.main() == 1
+    index.write_text("")
+    assert guard.main() == 1
+    index.write_text("0123456789abcdef")
+    assert guard.main() == 0
+
+
 def test_guard_allows_clean_files_and_fixtures():
     assert guard.check("README.md", b"Results are reported as aggregates only.", set()) == []
     assert guard.check("tests/fixtures/raw/codex/x.jsonl", b'{"type": "session_meta"}', set()) == []

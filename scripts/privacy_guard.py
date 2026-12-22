@@ -9,7 +9,8 @@ Blocks a commit when any staged file
   5. quotes real conversation text: 10-word shingles of the staged file are
      compared against a hashed fingerprint index of the author's own prompts.
      The index lives outside the repo (~/dsa210-private/fingerprints/) and holds
-     only truncated SHA-256 digests, never text.
+     only truncated SHA-256 digests, never text. If the index is missing or empty
+     the commit is blocked, because this check cannot run.
 
 Phrases the author deliberately publishes (e.g. the project title) are listed in
 `.privacy-allowlist` at the repo root; their shingles are exempt from check 5.
@@ -127,14 +128,20 @@ def allowlisted_hashes(path: Path) -> set[str]:
 
 
 def main() -> int:
-    fingerprints = None
-    if FINGERPRINTS.exists():
-        root = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip())
-        fingerprints = set(FINGERPRINTS.read_text().split()) - allowlisted_hashes(root / ALLOWLIST_NAME)
-    else:
-        print(f"[privacy-guard] note: no fingerprint index at {FINGERPRINTS}; verbatim-leak check skipped")
+    files = staged_files()
+    if not files:
+        return 0
     failed = False
-    for path in staged_files():
+    index = set(FINGERPRINTS.read_text().split()) if FINGERPRINTS.exists() else set()
+    fingerprints = None
+    if index:
+        root = Path(subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True).stdout.strip())
+        fingerprints = index - allowlisted_hashes(root / ALLOWLIST_NAME)
+    else:
+        failed = True
+        print(f"[privacy-guard] BLOCKED: no fingerprint index at {FINGERPRINTS}, so the verbatim-leak "
+              "check cannot run. Set DSA210_PRIVATE_DIR or rebuild it with `make ingest`.")
+    for path in files:
         problems = check(path, staged_blob(path), fingerprints)
         if problems:
             failed = True

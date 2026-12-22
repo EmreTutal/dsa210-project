@@ -60,6 +60,7 @@ Full operational definitions, hypotheses, tests and decision rules: [`preregistr
 ~/dsa210-private/                      (outside the repo, owner-only permissions)
 ├── raw/2026-12-20/                    read-only snapshot + SHA-256 manifest
 ├── processed/turns.parquet            one row per human turn (contains text)
+├── labels/                            frozen gold sample + label log (codes only, no text)
 ├── fingerprints/prompt_shingles.txt   hashed 10-word shingles of the author's prompts
 └── secrets/hmac_salt.hex              key for pseudonymous identifiers
 
@@ -69,7 +70,8 @@ repository (public)                    code · aggregate tables · figures · sy
 * Identifiers are keyed hashes; repository and project names never appear in outputs.
 * A pre-commit hook blocks raw-data file types, secrets, e-mail addresses, home paths,
   notebooks with outputs, and **any staged passage that matches the fingerprint index**, so a
-  real prompt cannot be committed by accident, even inside a README.
+  real prompt cannot be committed by accident, even inside a README. If the index is
+  missing, the commit is blocked.
 * Text sent to LLM annotators first passes a redaction filter (API keys, tokens, e-mails,
   phone numbers, IBANs, passwords, home paths).
 * Examples in the report are synthetic or explicitly approved by the author.
