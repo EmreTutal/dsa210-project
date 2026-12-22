@@ -34,7 +34,8 @@ class Turn:
     has_paste: bool = False
     # --- AI response aggregate -------------------------------------------------------
     has_response: bool = True
-    response_text: str | None = None  # final natural-language answer (PRIVATE)
+    response_text: str | None = None  # every natural-language message, joined (PRIVATE)
+    response_final: str | None = None  # last message only; shown to annotators (PRIVATE)
     resp_n_messages: int = 0
     resp_n_tool_calls: int = 0
     resp_start_ts: datetime | None = None
@@ -60,4 +61,4 @@ class Turn:
 
 
 TURN_COLUMNS = [f.name for f in fields(Turn)]
-PRIVATE_TEXT_COLUMNS = ("text", "response_text", "next_text")
+PRIVATE_TEXT_COLUMNS = ("text", "response_text", "response_final", "next_text")

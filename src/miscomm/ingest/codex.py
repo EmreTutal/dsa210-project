@@ -158,6 +158,7 @@ def _load_file(path: Path, status: dict[str, str], seen: set) -> list[Turn]:
             txt = "\n".join(b.get("text", "") for b in p.get("content") or []).strip()
             if txt:
                 cur.response_text = f"{cur.response_text}\n\n{txt}" if cur.response_text else txt
+                cur.response_final = txt
                 cur.resp_n_messages += 1
                 cur.has_response = True
         elif pt in TOOL_ITEMS:

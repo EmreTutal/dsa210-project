@@ -32,6 +32,8 @@ def build_turn_table(turns: list[Turn], detect_lang: bool = True) -> pd.DataFram
     for col in ("ts", "resp_start_ts", "resp_end_ts"):
         df[col] = pd.to_datetime(df[col], utc=True)
     df["family"] = df.platform.map(config.PLATFORM_FAMILY)
+    # Chat answers are one message; only agent adapters separate the final message.
+    df["response_final"] = df.response_final.where(df.response_final.notna(), df.response_text)
     df = df.sort_values(["platform", "conv_key", "order", "ts"], na_position="last").reset_index(drop=True)
 
     # Missing send times (some Cursor turns): carry the last known time forward within the

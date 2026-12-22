@@ -141,6 +141,7 @@ def _load_session(path: Path) -> list[Turn]:
         for b in msg.get("content") or []:
             if b.get("type") == "text" and b.get("text", "").strip():
                 cur.response_text = f"{cur.response_text}\n\n{b['text'].strip()}" if cur.response_text else b["text"].strip()
+                cur.response_final = b["text"].strip()
                 cur.resp_n_messages += 1
                 cur.has_response = True
             elif b.get("type") == "tool_use" and b.get("id") not in tool_ids:

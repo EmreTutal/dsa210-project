@@ -136,6 +136,7 @@ def _load_transcript(path: Path, project: str, meta: dict, born: datetime | None
             for b in blocks:
                 if b.get("type") == "text" and b.get("text", "").strip():
                     cur.response_text = f"{cur.response_text}\n\n{b['text'].strip()}" if cur.response_text else b["text"].strip()
+                    cur.response_final = b["text"].strip()
                     cur.resp_n_messages += 1
                     cur.has_response = True
                 elif b.get("type") == "tool_use":

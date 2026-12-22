@@ -58,6 +58,7 @@ def test_codex_injection_steering_abort_tokens(raw_dir):
     assert t2.sig_steered and not t1.sig_steered
     assert t3.sig_interrupted and not t2.sig_interrupted
     assert t1.surface == "cli" and t1.model == "codex-model"
+    assert t1.response_final == "Added test_parser.py."
 
 
 def test_claude_code_transcript_and_history(raw_dir):
