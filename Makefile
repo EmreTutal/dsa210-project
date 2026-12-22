@@ -1,5 +1,5 @@
 # The Cost of Miscommunication — common tasks (requires uv: https://docs.astral.sh/uv/)
-.PHONY: install test ingest eda all demo fixtures
+.PHONY: install test ingest eda all demo fixtures gold-sample label relabel
 
 install:   ## create the virtual environment from uv.lock
 	uv sync
@@ -14,6 +14,15 @@ eda:       ## outcome-free descriptive figures and tables -> reports/
 	uv run miscomm eda
 
 all: ingest eda
+
+gold-sample: ## draw and freeze the 400-item gold sample (runs once)
+	uv run miscomm gold-sample
+
+label:     ## hand-label the gold sample in a local browser tool
+	uv run miscomm label
+
+relabel:   ## second round: retest items first labelled at least 7 days ago
+	uv run miscomm label --round 2
 
 demo:      ## full pipeline on the synthetic fixtures, written to a temp folder
 	DSA210_PRIVATE_DIR=$${TMPDIR:-/tmp}/miscomm-demo \

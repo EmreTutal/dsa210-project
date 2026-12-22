@@ -85,6 +85,11 @@ src/miscomm/
   turns.py         assembly: successors, exclusions, experience, descriptors
   eda.py           outcome-free descriptive figures and tables
   privacy.py       pseudonymisation, redaction, fingerprints
+  items.py         what every annotator sees for one turn (author and LLMs alike)
+  features.py      Specificity Index: frozen Turkish / English lexicons
+  annotate.py      three-vendor LLM panel (zero-retention endpoints, dry run by default)
+  gold.py          gold sample (400, stratified) and append-only label log
+  label_app.py     local, blind hand-labelling tool
 scripts/privacy_guard.py   pre-commit guard (installed via .githooks/)
 tests/             unit tests + synthetic raw exports for every platform
 docs/              pre-registration · codebook · data card · research design · deviations

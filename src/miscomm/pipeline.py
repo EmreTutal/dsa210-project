@@ -1,7 +1,10 @@
-"""Command-line entry point: `miscomm ingest | eda | all`.
+"""Command-line entry point: `miscomm ingest | eda | all | gold-sample | label | annotate`.
 
 ingest  raw snapshot -> ~/dsa210-private/processed/turns.parquet (+ fingerprint index)
 eda     turns.parquet -> reports/figures/*.png + reports/tables/*.csv (aggregates only)
+gold-sample  draw and freeze the 400-item gold sample (once)
+label   open the local labelling tool; --round 2 re-labels the retest items
+annotate     LLM annotation through OpenRouter; a dry run unless --send is given
 """
 from __future__ import annotations
 
@@ -47,8 +50,15 @@ def load_turns() -> pd.DataFrame:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="miscomm")
-    ap.add_argument("command", choices=["ingest", "eda", "all"])
+    ap.add_argument("command", choices=["ingest", "eda", "all", "gold-sample", "label", "annotate"])
     ap.add_argument("--platforms", nargs="*", help="subset of platforms to ingest")
+    ap.add_argument("--round", type=int, choices=[1, 2], default=1, help="labelling round (label)")
+    ap.add_argument("--port", type=int, default=8210, help="local port (label)")
+    ap.add_argument("--task", choices=["repair", "prompt"], default="repair", help="what to annotate (annotate)")
+    ap.add_argument("--scope", choices=["dev", "all"], default="dev", help="100 dev items or every item (annotate)")
+    ap.add_argument("--vendors", nargs="*", help="subset of the panel (annotate)")
+    ap.add_argument("--max-cost", type=float, default=1.0, help="stop at this many USD per run (annotate)")
+    ap.add_argument("--send", action="store_true", help="really send redacted text to the providers (annotate)")
     args = ap.parse_args(argv)
     if args.command in ("ingest", "all"):
         ingest(args.platforms)
@@ -56,6 +66,25 @@ def main(argv: list[str] | None = None) -> None:
         from .eda import run_eda
 
         run_eda(load_turns())
+    if args.command == "gold-sample":
+        from . import gold
+
+        try:
+            sample = gold.create_sample(load_turns())
+        except FileExistsError as err:
+            sys.exit(str(err))
+        print(pd.crosstab(sample.platform, sample.split, margins=True))
+        print(f"frozen -> {gold.SAMPLE_PATH}")
+    if args.command == "label":
+        from . import gold, label_app
+
+        if not gold.SAMPLE_PATH.exists():
+            sys.exit("No gold sample yet: run `miscomm gold-sample` first.")
+        label_app.run(load_turns(), args.round, args.port)
+    if args.command == "annotate":
+        from . import annotate
+
+        annotate.run(load_turns(), args.task, args.scope, args.vendors, args.max_cost, args.send)
 
 
 if __name__ == "__main__":

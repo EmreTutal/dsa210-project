@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold labelling</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f6f4, #161616); --card: light-dark(#fff, #212121);
+  --text: light-dark(#191919, #ececec); --dim: light-dark(#666, #a5a5a5);
+  --line: light-dark(#dededb, #3a3a3a); --accent: light-dark(#1b64be, #7ab2f5);
+  --on-accent: light-dark(#fff, #10131a); --next: light-dark(#eef5fe, #1b2737);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+header { display: flex; gap: 16px; align-items: center; padding: 10px 20px; border-bottom: 1px solid var(--line); }
+header progress { flex: 1; height: 8px; accent-color: var(--accent); }
+header a { color: var(--accent); }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 20px; padding: 20px; max-width: 1320px; margin: auto; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin-bottom: 12px; }
+section h2 { margin: 0 0 6px; font-size: 13px; color: var(--dim); font-weight: 600; }
+.body { white-space: pre-wrap; overflow-wrap: anywhere; }
+#response { max-height: 42vh; overflow: auto; }
+#context { color: var(--dim); max-height: 7em; overflow: auto; }
+#prompt, #next { max-height: 30vh; overflow: auto; }
+#next-card { background: var(--next); border-color: var(--accent); }
+aside { position: sticky; top: 12px; align-self: start; }
+fieldset { border: 0; padding: 0; margin: 0 0 10px; min-width: 0; }
+#source, #confidence { display: grid; grid-template-columns: 1fr 1fr; gap: 0 4px; }
+#confidence { grid-template-columns: repeat(3, 1fr); }
+#source .opt, #confidence .opt { gap: 7px; padding: 4px 7px; font-size: 13px; }
+legend { font-size: 13px; font-weight: 600; color: var(--dim); padding: 0 0 6px; }
+button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.opt { display: flex; gap: 10px; width: 100%; padding: 3px 10px; margin-bottom: 3px; text-align: left; }
+.opt[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.opt:disabled { opacity: .4; cursor: default; }
+kbd { font: 12px ui-monospace, monospace; border: 1px solid currentColor; border-radius: 4px; padding: 1px 6px; opacity: .75; align-self: center; }
+.nav { display: flex; gap: 8px; }
+.nav button { flex: 1; padding: 7px; }
+#status { min-height: 1.5em; color: var(--dim); font-size: 13px; }
+@media (max-width: 900px) { main { grid-template-columns: 1fr; } aside { position: static; } }
+</style>
+</head>
+<body>
+<header>
+  <strong id="where">Loading…</strong>
+  <progress id="bar" value="0" max="1" aria-label="Items labelled"></progress>
+  <span id="count"></span>
+  <a href="/codebook" target="_blank">Codebook</a>
+</header>
+<main>
+  <div>
+    <section id="context-card"><h2>Context: previous prompt</h2><div class="body" id="context"></div></section>
+    <section><h2>Prompt</h2><div class="body" id="prompt"></div></section>
+    <section><h2>AI response <span id="tools"></span></h2><div class="body" id="response" tabindex="0"></div></section>
+    <section id="next-card"><h2>Next message: label this one</h2><div class="body" id="next"></div></section>
+  </div>
+  <aside>
+    <fieldset id="repair"><legend>Repair: the response missed the intent</legend></fieldset>
+    <fieldset id="other"><legend>Not a repair</legend></fieldset>
+    <fieldset id="source"><legend>Trouble source (repairs only)</legend></fieldset>
+    <fieldset id="confidence"><legend>Confidence: saves and moves on</legend></fieldset>
+    <div class="nav"><button id="prev">← Previous</button><button id="skip">Next →</button></div>
+    <p id="status" role="status"></p>
+  </aside>
+</main>
+<script>
+const GROUPS = {
+  repair: [["1","R1","Clarify intent"],["2","R2","Correct error"],["3","R3","Enforce constraint"],["4","R4","Scope correction"],
+           ["5","R5","Format / style"],["6","R6","Reject / redo"],["7","R7","Frustration / meta"]],
+  other: [["q","N1","Continue"],["w","N2","New topic"],["e","N3","Acknowledge / close"],["r","N4","Answer AI question"],
+          ["t","N5","Technical retry"],["y","N6","Refinement (new requirement)"],["x","X","Unclear"]],
+  source: [["a","prompt_underspecified","Prompt under-specified"],["s","model_error","Model error"],
+           ["d","lost_context","Lost context"],["f","unclear","Unclear"]],
+  confidence: [["8",1,"Guess"],["9",2,"Fairly sure"],["0",3,"Certain"]],
+};
+const $ = id => document.getElementById(id);
+const keys = {}, buttons = [];
+let queue = [], labels = {}, pos = 0, category = null, source = null, shownAt = 0, busy = true;
+
+for (const [group, options] of Object.entries(GROUPS)) {
+  for (const [key, value, name] of options) {
+    const b = document.createElement("button"), k = document.createElement("kbd"), s = document.createElement("span");
+    b.className = "opt"; k.textContent = key.toUpperCase();
+    s.textContent = group === "repair" || (group === "other" && value !== "X") ? `${value} · ${name}` : name;
+    b.append(k, s);
+    b.onclick = () => choose(group, value);
+    $(group).append(b);
+    buttons.push({b, group, value});
+    keys[key] = b;
+  }
+}
+const isRepair = () => category !== null && category.startsWith("R");
+const ready = () => category !== null && (!isRepair() || source !== null);
+
+function paint(saved) {
+  for (const {b, group, value} of buttons) {
+    const on = group === "source" ? source === value : group === "confidence" ? saved === value : category === value;
+    b.setAttribute("aria-pressed", on);
+    b.disabled = busy || (group === "source" && !isRepair()) || (group === "confidence" && !ready());
+  }
+  $("prev").disabled = busy || pos === 0;
+  $("skip").disabled = busy || pos >= queue.length - 1;
+}
+function choose(group, value) {
+  if (busy) return;
+  if (group === "confidence") return save(value);
+  if (group === "source") source = value;
+  else { category = value; if (!isRepair()) source = null; }
+  $("status").textContent = ready() ? "Now pick confidence." : "Now pick the trouble source.";
+  paint();
+}
+function progress() {
+  const done = Object.keys(labels).length;
+  $("bar").max = queue.length; $("bar").value = done;
+  $("count").textContent = `${done} of ${queue.length} labelled`;
+  $("where").textContent = `Item ${pos + 1} · ${queue[pos].split} set`;
+}
+async function show(i, note = "") {
+  busy = true; pos = i; paint();
+  const res = await fetch(`/api/item/${queue[pos].id}`);
+  if (!res.ok) { $("status").textContent = "Could not load this item. Is the labelling server still running?"; return; }
+  const item = await res.json();
+  for (const f of ["context", "prompt", "response", "next"]) { $(f).textContent = item[f]; $(f).scrollTop = 0; }
+  $("context-card").hidden = !item.context;
+  $("tools").textContent = item.n_tool_calls ? `(final message, after ${item.n_tool_calls} tool calls)` : "";
+  const old = labels[item.item_id];
+  category = old ? old.category : null; source = old ? old.trouble_source : null;
+  busy = false; shownAt = performance.now();
+  $("status").textContent = note || (old ? "Already labelled. Choosing again replaces it." : "");
+  progress(); paint(old && old.confidence); scrollTo(0, 0);
+}
+async function save(confidence) {
+  if (!ready()) return;
+  busy = true; paint(confidence);
+  const id = queue[pos].id;
+  try {
+    const res = await fetch("/api/label", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({item_id: id, category, trouble_source: source, confidence, seconds: (performance.now() - shownAt) / 1000})});
+    const out = await res.json();
+    if (!res.ok) throw new Error(out.error);
+    labels[id] = out;
+  } catch (err) {
+    busy = false; paint();
+    $("status").textContent = `Not saved: ${err.message}. Check that the labelling server is running, then pick confidence again.`;
+    return;
+  }
+  const after = queue.findIndex((q, i) => i > pos && !labels[q.id]);
+  const next = after >= 0 ? after : queue.findIndex(q => !labels[q.id]);
+  if (next >= 0) await show(next, "Saved."); else await show(pos, "Saved. Every item in this round is labelled.");
+}
+$("prev").onclick = () => show(pos - 1);
+$("skip").onclick = () => show(pos + 1);
+addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const b = e.key === "ArrowLeft" ? $("prev") : e.key === "ArrowRight" ? $("skip") : keys[e.key.toLowerCase()];
+  if (b && !b.disabled) { e.preventDefault(); b.click(); }
+});
+(async () => {
+  const data = await (await fetch("/api/queue")).json();
+  queue = data.items; labels = data.labels;
+  const first = queue.findIndex(q => !labels[q.id]);
+  await show(first < 0 ? 0 : first);
+})();
+</script>
+</body>
+</html>

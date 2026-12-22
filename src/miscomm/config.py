@@ -13,6 +13,7 @@ PRIVATE_DIR = Path(os.environ.get("DSA210_PRIVATE_DIR", Path.home() / "dsa210-pr
 RAW_SNAPSHOT = Path(os.environ.get("DSA210_RAW_SNAPSHOT", PRIVATE_DIR / "raw" / "2026-12-20"))
 PROCESSED_DIR = PRIVATE_DIR / "processed"
 SECRETS_DIR = PRIVATE_DIR / "secrets"
+LABELS_DIR = PRIVATE_DIR / "labels"
 FINGERPRINT_FILE = PRIVATE_DIR / "fingerprints" / "prompt_shingles.txt"
 
 # Public, aggregate-only outputs (override for demo runs on synthetic data).
