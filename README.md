@@ -90,6 +90,9 @@ src/miscomm/
   annotate.py      three-vendor LLM panel through tool-free, isolated CLIs (dry run by default)
   gold.py          gold sample (400, stratified) and append-only label log
   label_app.py     local, blind hand-labelling tool
+  agreement.py     Cohen's κ of the annotators against the hand labels
+  outcome.py       panel vote + platform signals → registered outcomes, repair episodes
+  confirm.py       confirmatory tests H1–H4, FDR control and robustness checks
 scripts/privacy_guard.py   pre-commit guard (installed via .githooks/)
 tests/             unit tests + synthetic raw exports for every platform
 docs/              pre-registration · codebook · data card · research design · deviations

@@ -1,10 +1,11 @@
-"""Command-line entry point: `miscomm ingest | eda | all | gold-sample | label | annotate`.
+"""Command-line entry point: `miscomm ingest | eda | all | gold-sample | label | annotate | agreement`.
 
 ingest  raw snapshot -> ~/dsa210-private/processed/turns.parquet (+ fingerprint index)
 eda     turns.parquet -> reports/figures/*.png + reports/tables/*.csv (aggregates only)
 gold-sample  draw and freeze the 400-item gold sample (once)
 label   open the local labelling tool; --round 2 re-labels the retest items
 annotate     LLM annotation through the vendors' CLIs; a dry run unless --send is given
+agreement    Cohen's kappa of each annotator and the panel against the hand labels
 """
 from __future__ import annotations
 
@@ -50,7 +51,7 @@ def load_turns() -> pd.DataFrame:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="miscomm")
-    ap.add_argument("command", choices=["ingest", "eda", "all", "gold-sample", "label", "annotate"])
+    ap.add_argument("command", choices=["ingest", "eda", "all", "gold-sample", "label", "annotate", "agreement"])
     ap.add_argument("--platforms", nargs="*", help="subset of platforms to ingest")
     ap.add_argument("--round", type=int, choices=[1, 2], default=1, help="labelling round (label)")
     ap.add_argument("--port", type=int, default=8210, help="local port (label)")
@@ -58,6 +59,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--scope", choices=["dev", "all"], default="dev", help="100 dev items or every item (annotate)")
     ap.add_argument("--vendors", nargs="*", help="subset of the panel (annotate)")
     ap.add_argument("--max-batches", type=int, help="calls per model in this run (annotate)")
+    ap.add_argument("--split", choices=["dev", "test"], default="dev",
+                    help="gold split; use test once, after the annotator prompt is frozen (agreement)")
     ap.add_argument("--send", action="store_true", help="really send redacted text to the providers (annotate)")
     args = ap.parse_args(argv)
     if args.command in ("ingest", "all"):
@@ -85,6 +88,10 @@ def main(argv: list[str] | None = None) -> None:
         from . import annotate
 
         annotate.run(load_turns(), args.task, args.scope, args.vendors, args.max_batches, args.send)
+    if args.command == "agreement":
+        from . import agreement
+
+        print(agreement.report(args.split).round(3).to_string(index=False))
 
 
 if __name__ == "__main__":
