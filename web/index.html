@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Prompt check: what you ask matters more than how you word it</title>
+<meta name="description" content="Compare your prompt with one student's 11,738 real prompts to six AI tools. Runs in your browser.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="model.js" defer></script>
+<script src="score.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>What I ask an AI matters more than how I word it</h1>
+  <p>I studied 11,738 of my own prompts to six AI tools and how often I had to correct the answer. Paste a prompt, in English or Turkish, to compare it with mine.</p>
+</header>
+
+<main>
+  <form id="form" autocomplete="off">
+    <label for="task">What is the prompt for?</label>
+    <select id="task">
+      <option value="">Choose a task</option>
+      <option value="coding_debugging">Coding or debugging</option>
+      <option value="writing_editing">Writing or editing</option>
+      <option value="explanation_learning">Explaining or learning</option>
+      <option value="info_lookup">Looking something up</option>
+      <option value="analysis_math">Analysis or math</option>
+      <option value="planning_ideation">Planning or ideas</option>
+      <option value="other">Something else</option>
+    </select>
+
+    <label for="prompt">Your prompt</label>
+    <textarea id="prompt" rows="9" spellcheck="false"></textarea>
+    <p class="note">Your text stays in this page. Nothing is sent or saved.</p>
+
+    <div class="examples">
+      <span>Try an example:</span>
+      <button type="button" data-example="bug">Bug fix</button>
+      <button type="button" data-example="mail">E-mail</button>
+      <button type="button" data-example="learn">Turkish question</button>
+    </div>
+  </form>
+
+  <div class="results">
+    <section aria-labelledby="task-title">
+      <h2 id="task-title">How often I corrected the answer</h2>
+      <p id="task-text" aria-live="polite"></p>
+      <ul id="rates" class="rates"></ul>
+    </section>
+
+    <section aria-labelledby="profile-title">
+      <h2 id="profile-title">Your wording next to mine</h2>
+      <p id="profile-empty">Choose a task and write a prompt to see the comparison.</p>
+      <div id="profile" hidden>
+        <p class="note" id="profile-note"></p>
+        <dl id="found" class="found"></dl>
+      </div>
+    </section>
+
+    <section id="advice" aria-labelledby="advice-title" hidden>
+      <h2 id="advice-title">General writing advice</h2>
+      <p class="note">Common advice, not a result. My data did not show that it prevents corrections.</p>
+      <ul id="tips"></ul>
+    </section>
+  </div>
+</main>
+
+<section class="about">
+  <h2>Why there is no score</h2>
+  <p id="evidence"></p>
+
+  <h2>What else the study found</h2>
+  <ul>
+    <li><strong>16%</strong> of my prompts followed an answer that had failed.</li>
+    <li><strong>About a fifth</strong> of my active time went into corrections: 28% with coding agents, 15% in chat.</li>
+    <li><strong>Agents and chat fail differently.</strong> With agents, the most common reason was faulty output (44% of corrections). In chat, it was a misread request (37%).</li>
+  </ul>
+
+  <h2>Limits</h2>
+  <ul>
+    <li>The data describes one person, a Turkish-speaking computer science student. Your results may differ.</li>
+    <li>Three AI models labelled the corrections. They agreed only moderately with my own labels (κ = 0.46), which can hide small effects.</li>
+    <li>These are associations. A task may need more corrections because it is harder.</li>
+  </ul>
+  <p>Methods and code: <a href="https://github.com/EmreTutal/dsa210-project">The Cost of Miscommunication</a>, a DSA 210 project at Sabancı University.</p>
+</section>
+</body>
+</html>

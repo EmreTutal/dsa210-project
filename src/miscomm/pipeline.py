@@ -1,4 +1,4 @@
-"""Command-line entry point: `miscomm ingest | eda | all | gold-sample | label | annotate | agreement | hypotheses | predict | cost`.
+"""Command-line entry point: `miscomm ingest | eda | all | gold-sample | label | annotate | agreement | hypotheses | predict | cost | website`.
 
 ingest  raw snapshot -> ~/dsa210-private/processed/turns.parquet (+ fingerprint index)
 eda     turns.parquet -> reports/figures/*.png + reports/tables/*.csv (aggregates only)
@@ -9,6 +9,7 @@ annotate     LLM annotation through the vendors' CLIs; a dry run unless --send i
 agreement    Cohen's kappa of each annotator and the panel against the hand labels
 hypotheses   registered tests H1-H4 with robustness checks -> reports/tables/*.csv
 predict      H5, prediction before the AI answers; cost: what repair episodes cost (RQ5)
+website      export the numbers behind the page in web/
 """
 from __future__ import annotations
 
@@ -54,7 +55,7 @@ def load_turns() -> pd.DataFrame:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="miscomm")
-    ap.add_argument("command", choices=["ingest", "eda", "all", "gold-sample", "label", "annotate", "agreement", "hypotheses", "predict", "cost"])
+    ap.add_argument("command", choices=["ingest", "eda", "all", "gold-sample", "label", "annotate", "agreement", "hypotheses", "predict", "cost", "website"])
     ap.add_argument("--platforms", nargs="*", help="subset of platforms to ingest")
     ap.add_argument("--round", type=int, choices=[1, 2, 3], default=1,
                     help="labelling round: 1 first, 2 retest, 3 development items again (label, agreement)")
@@ -113,6 +114,11 @@ def main(argv: list[str] | None = None) -> None:
 
         for table in cost.run(load_turns()):
             print(table.round(3).to_string(index=False), end="\n\n")
+    if args.command == "website":
+        from . import website
+
+        out = website.run(load_turns())
+        print(pd.DataFrame(out["rates"]).T, out["text"], sep="\n")
 
 
 if __name__ == "__main__":
