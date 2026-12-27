@@ -1,0 +1,8 @@
+test,estimate,ci_low,ci_high,p,n,cramers_v,time_ratio,turns_ratio,estimate_mixed,p_fdr,robust,verdict
+H1,-0.021101,-0.14594,0.10374,0.74043,7986,,,,,1,False,not supported
+H2a,-0.0051274,-0.11634,0.10608,0.928,7986,,,,,1,False,not supported
+H2b,0.054078,0.038883,0.069274,3.0537e-12,10854,,,,,2.1376e-11,True,supported
+H3a,0.055869,0.0079213,0.1016,7.2658e-10,966,0.2365,,,,2.543e-09,True,supported
+H3b,0.10918,-0.21568,0.43404,1,721,,1.1154,0.95232,,1,False,not supported
+H3c,-0.15613,-0.36037,0.048116,0.13407,4879,,,,,0.23463,True,not supported
+H4,0.21139,0.04574,0.37704,0.039499,7986,,,,-0.0028115,0.092164,True,not supported

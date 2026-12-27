@@ -108,3 +108,18 @@ def test_verdict_needs_the_registered_direction_and_robustness():
     ("claude-opus-5-5", "claude-5"), ("grok-4.6", "grok-4"), ("auto", "unknown"), (None, "unknown")])
 def test_model_family(model, family):
     assert confirm.model_family(model) == family
+
+
+def test_gee_falls_back_to_independence_when_the_correlation_diverges(monkeypatch):
+    d = simulate(200, si=-0.8)
+    expected = confirm.gee(confirm.FORMULA["H1"], "Y", d, independence=True).params["si"]
+    real = confirm.sm.GEE.fit
+
+    def fit(self, *a, **k):
+        res = real(self, *a, **k)
+        if isinstance(self.cov_struct, confirm.sm.cov_struct.Exchangeable):
+            res._results.params = res._results.params * np.nan
+        return res
+
+    monkeypatch.setattr(confirm.sm.GEE, "fit", fit)
+    assert confirm.gee(confirm.FORMULA["H1"], "Y", d).params["si"] == pytest.approx(expected)

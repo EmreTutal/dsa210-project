@@ -75,9 +75,13 @@ def _design(formula: str, y: str, data: pd.DataFrame):
 def gee(formula: str, y: str, data: pd.DataFrame, family=None, independence: bool = False):
     data, x = _design(formula, y, data)
     cov = sm.cov_struct.Independence() if independence else sm.cov_struct.Exchangeable()
-    with warnings.catch_warnings():
+    with warnings.catch_warnings(), np.errstate(all="ignore"):
         warnings.simplefilter("ignore")
-        return sm.GEE(data[y], x, groups=data.conv_key, family=family or sm.families.Binomial(), cov_struct=cov).fit()
+        res = sm.GEE(data[y], x, groups=data.conv_key, family=family or sm.families.Binomial(), cov_struct=cov).fit()
+    if independence or (res.converged and np.isfinite(res.params).all()):
+        return res
+    # Same estimand and cluster-robust errors, without the correlation that failed to converge.
+    return gee(formula, y, data, family, independence=True)
 
 
 def _term(res, name: str) -> dict:

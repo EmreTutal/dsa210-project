@@ -1,0 +1,21 @@
+check,test,estimate,ci_low,ci_high,p,n,estimate_mixed,cramers_v,time_ratio,turns_ratio
+panel label only (Y_B),H1,-0.057036,-0.19613,0.082055,0.42157,7608,,,,
+refinements count as repair,H1,-0.071852,-0.19194,0.048239,0.24093,7986,,,,
+panel label only (Y_B),H2a,0.010604,-0.1059,0.12711,0.85842,7608,,,,
+refinements count as repair,H2a,-0.021783,-0.13332,0.089757,0.70189,7986,,,,
+panel label only (Y_B),H4,0.21266,0.038001,0.38732,0.051993,7608,-0.0087157,,,
+refinements count as repair,H4,0.17461,0.011758,0.33746,0.093777,7986,-0.0207,,,
+unanimous items only (exploratory),H1,0.043822,-0.098983,0.18663,0.54754,6444,,,,
+unanimous items only (exploratory),H2a,0.024612,-0.10024,0.14946,0.69922,6444,,,,
+unanimous items only (exploratory),H3a,0.047853,-0.0040692,0.098172,2.0728e-09,588,,0.29673,,
+unanimous items only (exploratory),H3b,0.36295,-0.024251,0.75015,1,478,,,1.4376,0.91095
+unanimous items only (exploratory),H3c,-0.30802,-0.56345,-0.052578,0.018108,3798,,,,
+unanimous items only (exploratory),H4,0.2476,0.055486,0.43971,0.040782,6444,0.02702,,,
+Google annotator only (exploratory),H1,0.027605,-0.10213,0.15735,0.67665,7947,,,,
+Google annotator only (exploratory),H2a,-0.0060376,-0.11805,0.10598,0.91586,7947,,,,
+Google annotator only (exploratory),H3a,0.044341,0.004377,0.084345,5.8373e-07,818,,0.21961,,
+Google annotator only (exploratory),H3b,0.12517,-0.24296,0.4933,1,629,,,1.1333,0.9537
+Google annotator only (exploratory),H3c,-0.26246,-0.47914,-0.045769,0.017599,4852,,,,
+Google annotator only (exploratory),H4,0.29054,0.12411,0.45698,0.0028676,7947,0.063619,,,
+LLM-rated specificity instead of SI,H1,0.13827,0.063508,0.21302,0.00028897,7986,,,,
+LLM-rated specificity instead of SI,H2b,0.028039,0.0021224,0.053956,0.033966,10854,,,,
