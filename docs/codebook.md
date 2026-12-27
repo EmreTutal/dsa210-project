@@ -1,4 +1,4 @@
-# Codebook v1: conversational repair in human–AI interaction
+# Codebook v1.1: conversational repair in human–AI interaction
 
 Used verbatim (as the system prompt) by the three LLM annotators and by the author when
 hand-labelling the gold set. Grounded in conversation-analytic work on repair
@@ -71,6 +71,23 @@ AI because the response missed their intent?*
 5. **Otherwise** → N1 / N2 / N3 by content. Use **X** only when the excerpt truly does not allow a
    decision (e.g. the next turn is a bare file path with no framing).
 
+**Clarifications (v1.1).** They spell out how the rules above apply to common cases.
+
+* A pasted compiler, build or runtime error from the code the AI has been working on → **R2**,
+  even without any comment. It is not X.
+* "Still the same", "it doesn't work", "I did that but nothing changed", or a result that works badly
+  (slow, stuttering, misaligned) → **R2**, not N1.
+* Questioning whether the result is right ("then why does the bank show 40?") → **R2**. A question asked
+  only to learn more → **N1**.
+* A fault in a *different* feature that this response neither changed nor claimed to fix → **N2**
+  (or **N1** if it is the next step of the same work).
+* Sending the same request again after a real answer, also with details added → repair, usually **R1**.
+* Asking for the same output in another form (simpler, shorter, more formal) → **R5**. Asking for a
+  translation or an extra version of an accepted output → **N1**.
+* **N6** only adds something that was not there. Asking to change or remove something the AI made → repair.
+* Declining or accepting something the AI offered in a question, also with new instructions → **N4**.
+* **X** is the last resort: use it only if the text shown allows two readings that are equally likely.
+
 Multiple functions in one message: label the **most corrective** one (R > N6 > N1–N5).
 
 ## 4. Trouble source (exploratory; only when `is_repair = true`)
@@ -117,3 +134,4 @@ as context), never the response or the next turn, so they are valid predictors.
 | version | date | change |
 |---|---|---|
 | v1 | 2026-12-20 | initial version, registered with the pre-registration |
+| v1.1 | 2026-12-24 | clarifications in section 3 after piloting on the development items; categories unchanged |

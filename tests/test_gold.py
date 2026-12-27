@@ -90,6 +90,18 @@ def test_retest_queue_waits_seven_days(sample, tmp_path):
     assert len(gold.queue(sample, store, 1)) == 400
 
 
+def test_development_round_repeats_every_dev_item_in_a_new_order(sample, tmp_path):
+    dev = sample[sample.split == "dev"].item_id.tolist()
+    again = gold.queue(sample, gold.LabelStore(tmp_path / "gold_labels.jsonl"), gold.DEV_ROUND)
+    assert sorted(again) == sorted(dev) and again != dev
+
+
+def test_items_removed_by_cleaning_leave_the_sample(table, sample):
+    gone = sample.item_id[5]
+    kept = gold.usable(sample, table[table.turn_key != gone])
+    assert len(kept) == 399 and gone not in set(kept.item_id)
+
+
 def test_server_serves_items_saves_labels_and_rejects_foreign_requests(table, sample, tmp_path):
     store = gold.LabelStore(tmp_path / "gold_labels.jsonl")
     server = make_server(table, sample, store)
@@ -105,7 +117,7 @@ def test_server_serves_items_saves_labels_and_rejects_foreign_requests(table, sa
             return err.code, err.read()
 
     try:
-        assert call("/")[0] == 200 and b"Codebook v1" in call("/codebook")[1]
+        assert call("/")[0] == 200 and b"Codebook v1.1" in call("/codebook")[1]
         first = json.loads(call("/api/queue")[1])["items"][0]
         assert first["split"] == "dev" and "platform" not in first
         assert "platform" not in json.loads(call(f"/api/item/{first['id']}")[1])

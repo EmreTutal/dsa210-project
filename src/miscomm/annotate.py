@@ -313,7 +313,7 @@ def annotate(items: list[dict], task: str, annotator: Annotator, path: Path, max
 
 def scope_keys(df: pd.DataFrame, task: str, scope: str) -> list[str]:
     if scope == "dev":
-        sample = gold.load_sample()
+        sample = gold.usable(gold.load_sample(), df)
         return sample.loc[sample.split == "dev", "item_id"].tolist()
     rows = eligible(df) if task == "repair" else df[df.in_analysis]
     return rows.sort_values("turn_key").turn_key.tolist()

@@ -25,18 +25,20 @@ aggregate tables, figures and synthetic fixtures that reproduce each raw format.
 | ChatGPT | 4,580 | 4,382 | 1,074 | 2025-02 → 2026-12 | 9 | 98% | 100% | 100% | – |
 | Claude.ai | 322 | 305 | 86 | 2025-03 → 2026-11 | 15 | 99% | 100% | – | – |
 | Gemini | 2,074 | 2,011 | 525 | 2025-07 → 2026-12 | 11 | 99% | 100% | – | – |
-| Codex | 2,317 | 2,218 | 626 | 2026-04 → 2026-12 | 11 | 97% | 100% | 100% | 97% |
+| Codex | 2,317 | 2,206 | 621 | 2026-04 → 2026-12 | 11 | 97% | 100% | 100% | 97% |
 | Claude Code | 2,137 | 1,204 | 342 | 2026-04 → 2026-12 | 10 | 26%* | 100% | 26% | 26% |
-| Cursor | 1,908 | 1,907 | 565 | 2026-04 → 2026-12 | 13 | 94% | 94% | 22% | – |
-| **Total** | **13,338** | **12,027** | **3,218** | 2025-02 → 2026-12 | 10 | 90% | 99% | 61% | 20% |
+| Cursor | 1,658 | 1,630 | 565 | 2026-04 → 2026-12 | 11 | 98% | 95% | 22% | – |
+| **Total** | **13,088** | **11,738** | **3,213** | 2025-02 → 2026-12 | 10 | 91% | 99% | 62% | 21% |
 
 \* 884 Claude Code analysis turns are *prompt-only* (transcript deleted by the tool).
 Source: [`reports/tables/dataset_overview.csv`](../reports/tables/dataset_overview.csv),
 [`exclusions_by_platform.csv`](../reports/tables/exclusions_by_platform.csv).
 
-**Exclusions** (13,338 → 12,027): 932 non-prompts (mostly Claude Code slash commands),
+**Exclusions** (13,088 → 11,738): 971 non-prompts (mostly Claude Code slash commands),
 273 attachment-only prompts, 74 non-interactive runs, 32 turns after the cutoff, 0 in the
-study's own repository (all such sessions fall after the cutoff).
+study's own repository (all such sessions fall after the cutoff). A further 250 messages that Cursor
+wrote itself are not human turns and are dropped at ingest
+([deviation 5](deviations.md)).
 
 ## Behavioural repair signals available (Layer A)
 

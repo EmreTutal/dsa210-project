@@ -98,7 +98,7 @@ def make_server(df: pd.DataFrame, sample: pd.DataFrame, store: gold.LabelStore,
 
 
 def run(df: pd.DataFrame, round_: int = 1, port: int = 8210, open_browser: bool = True) -> None:
-    sample, store = gold.load_sample(), gold.LabelStore()
+    sample, store = gold.usable(gold.load_sample(), df), gold.LabelStore()
     n = len(gold.queue(sample, store, round_))
     if n == 0:
         print("No retest item is due yet: each needs 7 days after its first label.")

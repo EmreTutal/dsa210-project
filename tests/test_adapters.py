@@ -87,3 +87,32 @@ def test_cursor_timestamps_and_turn_outcomes(raw_dir):
     assert b.sig_steered and not a.sig_steered
     assert c.sig_error
     assert a.resp_n_tool_calls == 1 and a.response_text == "Created SettingsPage."
+
+
+def test_cursor_automatic_messages_are_not_human_turns(tmp_path):
+    import json
+
+    def user(text):
+        return {"role": "user", "message": {"content": [{"type": "text", "text": f"<user_query>\n{text}\n</user_query>"}]}}
+
+    def agent(text):
+        return {"role": "assistant", "message": {"content": [{"type": "text", "text": text}]}}
+
+    rows = [user("add a map"), agent("started"),
+            user("Briefly inform the user about the task result"), agent("map added"),
+            {"type": "turn_ended", "status": "success"},
+            user('<hooks_context description="x">session info</hooks_context>'), user("now a legend"),
+            user("Implement the plan as specified, it is here")]
+    path = tmp_path / "c1" / "c1.jsonl"
+    path.parent.mkdir()
+    path.write_text("\n".join(json.dumps(r) for r in rows))
+    first, second, button = cursor._load_transcript(path, "demo", {}, None)
+    assert (first.text, first.response_final, first.sig_steered) == ("add a map", "map added", False)
+    assert second.text == "now a legend" and second.parent_turn_key == first.turn_key
+    assert second.turn_key == cursor.pseudo_id("cursor", "c1", 3)  # numbering counts the skipped messages
+    assert (second.human_kind, button.human_kind) == ("prompt", "command")
+
+
+def test_codex_command_texts_are_not_prompts():
+    kind = codex.classify_blocks([{"type": "input_text", "text": "## Code review guidelines: # Review Guidelines"}])[1]
+    assert kind == "command" and codex.classify_blocks([{"type": "input_text", "text": "review this"}])[1] == "prompt"

@@ -42,15 +42,15 @@ def agreement_table(human: pd.DataFrame, panel: dict[str, pd.DataFrame]) -> pd.D
     return pd.DataFrame([*rows, _row("panel majority", human, majority.b_repair, majority.b_category)])
 
 
-def hand_labels(split: str, round_: int = 1) -> pd.DataFrame:
+def hand_labels(df: pd.DataFrame, split: str, round_: int = 1) -> pd.DataFrame:
     """The author's latest labels for one gold split, indexed by item id."""
-    sample, labels = gold.load_sample(), gold.LabelStore().latest(round_)
+    sample, labels = gold.usable(gold.load_sample(), df), gold.LabelStore().latest(round_)
     rows = [labels[i] for i in sample.loc[sample.split == split, "item_id"] if i in labels]
     return pd.DataFrame(rows, columns=["item_id", "category", "is_repair", "confidence"]).set_index("item_id")
 
 
-def report(split: str = "dev") -> pd.DataFrame:
-    human, panel = hand_labels(split), load_panel()
+def report(df: pd.DataFrame, split: str = "dev", round_: int = 1) -> pd.DataFrame:
+    human, panel = hand_labels(df, split, round_), load_panel()
     if human.empty or not panel:
         raise SystemExit(f"Nothing to compare yet: {len(human)} hand labels in {split}, {len(panel)} annotators.")
     return agreement_table(human, panel)

@@ -2,6 +2,6 @@ platform,after_cutoff,empty_text,included,non_interactive,non_prompt
 chatgpt,4,194,4382,0,0
 claude_ai,0,17,305,0,0
 gemini,2,61,2011,0,0
-codex,8,0,2218,63,28
+codex,8,0,2206,63,40
 claude_code,18,0,1204,11,904
-cursor,0,1,1907,0,0
+cursor,0,1,1630,0,27

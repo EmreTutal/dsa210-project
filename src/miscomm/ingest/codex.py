@@ -22,6 +22,8 @@ TOOL_ITEMS = {
     "function_call", "custom_tool_call", "web_search_call", "tool_search_call",
     "local_shell_call", "image_generation_call",
 }
+# Fixed texts behind /review and /init.
+_COMMANDS = ("## Code review guidelines:", "Generate a file named AGENTS.md that serves")
 _TAG = re.compile(r"^\s*<([A-Za-z_\-]+)[\s>]")
 
 
@@ -53,6 +55,8 @@ def classify_blocks(content: list[dict]) -> tuple[str | None, str, bool]:
         if t.strip():
             texts.append(t.strip())
     text = "\n".join(texts).strip()
+    if text.startswith(_COMMANDS):
+        kind = "command"
     return (text or None), kind, has_image
 
 

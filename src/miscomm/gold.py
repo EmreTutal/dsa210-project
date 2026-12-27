@@ -22,6 +22,7 @@ N_TOTAL, N_DEV, N_RETEST = 400, 100, 50
 RETEST_WINDOW = 150  # retest items come from the first test items, so 7 days can pass in time
 RETEST_GAP = timedelta(days=7)
 SEED = 210
+DEV_ROUND = 3  # second pass over the development items under codebook v1.1
 
 REPAIR = ("R1", "R2", "R3", "R4", "R5", "R6", "R7")
 NON_REPAIR = ("N1", "N2", "N3", "N4", "N5", "N6", "X")
@@ -72,6 +73,11 @@ def load_sample(path: Path = SAMPLE_PATH) -> pd.DataFrame:
     return pd.read_csv(path)
 
 
+def usable(sample: pd.DataFrame, df: pd.DataFrame) -> pd.DataFrame:
+    """The frozen sample without items that later cleaning showed not to be human prompts."""
+    return sample[sample.item_id.isin(eligible(df).turn_key)].reset_index(drop=True)
+
+
 class LabelStore:
     """Append-only log. A corrected label is a new line; the latest line wins."""
 
@@ -110,9 +116,15 @@ class LabelStore:
 
 
 def queue(sample: pd.DataFrame, store: LabelStore, round_: int, now: datetime | None = None) -> list[str]:
-    """Item ids to label, in order. Round 2 holds retest items first labelled >= 7 days ago."""
+    """Item ids to label, in order.
+
+    Round 1: every item. Round 2: retest items first labelled >= 7 days ago.
+    Round 3: all development items again, after the codebook clarification (new order).
+    """
     if round_ == 1:
         return sample.item_id.tolist()
+    if round_ == DEV_ROUND:
+        return sample.loc[sample.split == "dev", "item_id"].sample(frac=1, random_state=SEED).tolist()
     now = now or datetime.now(timezone.utc)
     first = store.latest(1)
     return [

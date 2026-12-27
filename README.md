@@ -18,7 +18,7 @@ costs, and whether it can be **predicted before the AI answers**.
 
 ## The data at a glance
 
-* **12,027 prompts** in **3,218 conversations**, February 2025 → December 2026
+* **11,738 prompts** in **3,213 conversations**, February 2025 → December 2026
   ([data card](docs/data_card.md)).
 * Usage shifted from chat assistants to **agentic coding tools** in mid-2026
   (Codex, Cursor, Claude Code), which is why chat and agents are compared only over the period when

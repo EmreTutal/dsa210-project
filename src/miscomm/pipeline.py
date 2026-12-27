@@ -3,7 +3,8 @@
 ingest  raw snapshot -> ~/dsa210-private/processed/turns.parquet (+ fingerprint index)
 eda     turns.parquet -> reports/figures/*.png + reports/tables/*.csv (aggregates only)
 gold-sample  draw and freeze the 400-item gold sample (once)
-label   open the local labelling tool; --round 2 re-labels the retest items
+label   open the local labelling tool; --round 2 re-labels the retest items,
+        --round 3 the development items under the clarified codebook
 annotate     LLM annotation through the vendors' CLIs; a dry run unless --send is given
 agreement    Cohen's kappa of each annotator and the panel against the hand labels
 """
@@ -53,7 +54,8 @@ def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="miscomm")
     ap.add_argument("command", choices=["ingest", "eda", "all", "gold-sample", "label", "annotate", "agreement"])
     ap.add_argument("--platforms", nargs="*", help="subset of platforms to ingest")
-    ap.add_argument("--round", type=int, choices=[1, 2], default=1, help="labelling round (label)")
+    ap.add_argument("--round", type=int, choices=[1, 2, 3], default=1,
+                    help="labelling round: 1 first, 2 retest, 3 development items again (label, agreement)")
     ap.add_argument("--port", type=int, default=8210, help="local port (label)")
     ap.add_argument("--task", choices=["repair", "prompt"], default="repair", help="what to annotate (annotate)")
     ap.add_argument("--scope", choices=["dev", "all"], default="dev", help="100 dev items or every item (annotate)")
@@ -91,7 +93,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.command == "agreement":
         from . import agreement
 
-        print(agreement.report(args.split).round(3).to_string(index=False))
+        print(agreement.report(load_turns(), args.split, args.round).round(3).to_string(index=False))
 
 
 if __name__ == "__main__":

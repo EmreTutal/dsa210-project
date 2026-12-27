@@ -23,6 +23,15 @@ PLATFORM = "cursor"
 _TS = re.compile(r"<timestamp>(.*?)</timestamp>", re.S)
 _QUERY = re.compile(r"<user_query>(.*?)</user_query>", re.S)
 _BLOCK = re.compile(r"<([A-Za-z_\-]+)>.*?</\1>", re.S)
+_HOOKS = re.compile(r"<hooks_context\b[^>]*>.*?</hooks_context>", re.S)
+# Written by Cursor itself after a subagent finishes, yet wrapped in <user_query>.
+_AUTOMATIC = (
+    "Briefly inform the user about the task result",
+    "Perform any necessary follow-up actions in response to the subagent",
+    "The beginning of the above subagent result is already visible",
+)
+# Text of a button the user clicked: a real action, but not a prompt they wrote.
+_BUTTONS = ("Implement the plan as specified, it", "The issue has been fixed. Please clean up")
 _TS_BODY = re.compile(r"^(.*?)\s*\((?:GMT|UTC)([+-]\d{1,2})(?::?(\d{2}))?\)\s*$")
 
 
@@ -91,7 +100,7 @@ def _load_transcript(path: Path, project: str, meta: dict, born: datetime | None
     rows = list(iter_jsonl(path))
     has_turn_end = any(r.get("type") == "turn_ended" for r in rows)
     turns: list[Turn] = []
-    cur, ended = None, True
+    cur, ended, n_seen = None, True, 0
     for r in rows:
         if r.get("type") == "turn_ended":
             if cur is not None:
@@ -108,6 +117,13 @@ def _load_transcript(path: Path, project: str, meta: dict, born: datetime | None
             text, ts, has_image = parse_user_message(raw)
             if not text and not has_image:
                 continue
+            index, n_seen = n_seen, n_seen + 1  # skipped messages keep their number, so keys stay stable
+            text = _HOOKS.sub("", text).strip()
+            if not text and not has_image:
+                continue
+            if text.startswith(_AUTOMATIC):
+                ended = False  # the agent goes on working for the last human turn
+                continue
             if has_turn_end and cur is not None and not ended:
                 cur.sig_steered = True
             precision = "minute" if ts else "none"
@@ -116,10 +132,11 @@ def _load_transcript(path: Path, project: str, meta: dict, born: datetime | None
             cur = Turn(
                 platform=PLATFORM,
                 conv_key=pseudo_id(PLATFORM, cid),
-                turn_key=pseudo_id(PLATFORM, cid, len(turns)),
+                turn_key=pseudo_id(PLATFORM, cid, index),
                 ts=ts,
-                order=float(len(turns)),
+                order=float(index),
                 text=text,
+                human_kind="command" if text.startswith(_BUTTONS) else "prompt",
                 surface="ide",
                 project_key=pseudo_id("project", project_slug(project)),
                 is_study_project=is_study_path(project_slug(project)),
