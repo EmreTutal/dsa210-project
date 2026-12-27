@@ -1,4 +1,4 @@
-"""Command-line entry point: `miscomm ingest | eda | all | gold-sample | label | annotate | agreement | hypotheses`.
+"""Command-line entry point: `miscomm ingest | eda | all | gold-sample | label | annotate | agreement | hypotheses | predict | cost`.
 
 ingest  raw snapshot -> ~/dsa210-private/processed/turns.parquet (+ fingerprint index)
 eda     turns.parquet -> reports/figures/*.png + reports/tables/*.csv (aggregates only)
@@ -8,6 +8,7 @@ label   open the local labelling tool; --round 2 re-labels the retest items,
 annotate     LLM annotation through the vendors' CLIs; a dry run unless --send is given
 agreement    Cohen's kappa of each annotator and the panel against the hand labels
 hypotheses   registered tests H1-H4 with robustness checks -> reports/tables/*.csv
+predict      H5, prediction before the AI answers; cost: what repair episodes cost (RQ5)
 """
 from __future__ import annotations
 
@@ -53,7 +54,7 @@ def load_turns() -> pd.DataFrame:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="miscomm")
-    ap.add_argument("command", choices=["ingest", "eda", "all", "gold-sample", "label", "annotate", "agreement", "hypotheses"])
+    ap.add_argument("command", choices=["ingest", "eda", "all", "gold-sample", "label", "annotate", "agreement", "hypotheses", "predict", "cost"])
     ap.add_argument("--platforms", nargs="*", help="subset of platforms to ingest")
     ap.add_argument("--round", type=int, choices=[1, 2, 3], default=1,
                     help="labelling round: 1 first, 2 retest, 3 development items again (label, agreement)")
@@ -100,6 +101,18 @@ def main(argv: list[str] | None = None) -> None:
 
         columns = ["estimate", "ci_low", "ci_high", "p", "p_fdr", "n", "robust", "verdict"]
         print(results.run(load_turns())[columns].to_string())
+    if args.command == "predict":
+        from . import predict
+
+        out = predict.run(load_turns())
+        print(out["table"].round(3).to_string(index=False))
+        print(f"best model {out['model']}, best baseline {out['baseline']}: {out['difference']}")
+        print(f"site model: {out['site_difference']}\nH5 supported: {out['supported']}")
+    if args.command == "cost":
+        from . import cost
+
+        for table in cost.run(load_turns()):
+            print(table.round(3).to_string(index=False), end="\n\n")
 
 
 if __name__ == "__main__":

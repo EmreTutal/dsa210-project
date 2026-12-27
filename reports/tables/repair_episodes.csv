@@ -1,0 +1,4 @@
+group,episodes,resolved_share,mean_extra_turns,share_3plus_turns,median_minutes,q75_minutes
+all,1557,0.4701,1.0854,0.0514,3.0000,9.3346
+agentic,609,0.4417,1.2266,0.0788,6.4553,19.5303
+conversational,948,0.4884,0.9947,0.0338,1.9181,5.8103
