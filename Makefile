@@ -1,5 +1,5 @@
 # The Cost of Miscommunication — common tasks (requires uv: https://docs.astral.sh/uv/)
-.PHONY: install test ingest eda all demo fixtures gold-sample label relabel relabel-dev website
+.PHONY: install test ingest eda all demo fixtures gold-sample label relabel relabel-dev website results figures
 
 install:   ## create the virtual environment from uv.lock
 	uv sync
@@ -26,6 +26,14 @@ relabel:   ## second round: retest items first labelled at least 7 days ago
 
 relabel-dev: ## all development items again, under codebook v1.1
 	uv run miscomm label --round 3
+
+results:   ## hypothesis tests, prediction and cost tables (needs the private labels)
+	uv run miscomm hypotheses
+	uv run miscomm predict
+	uv run miscomm cost
+
+figures:   ## result figures from the published tables
+	uv run miscomm figures
 
 website:   ## export the numbers behind the page; open web/index.html to use the page
 	uv run miscomm website

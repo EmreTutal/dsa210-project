@@ -1,4 +1,4 @@
-"""Command-line entry point: `miscomm ingest | eda | all | gold-sample | label | annotate | agreement | hypotheses | predict | cost | website`.
+"""Command-line entry point: `miscomm ingest | eda | all | gold-sample | label | annotate | agreement | hypotheses | predict | cost | website | figures`.
 
 ingest  raw snapshot -> ~/dsa210-private/processed/turns.parquet (+ fingerprint index)
 eda     turns.parquet -> reports/figures/*.png + reports/tables/*.csv (aggregates only)
@@ -10,6 +10,7 @@ agreement    Cohen's kappa of each annotator and the panel against the hand labe
 hypotheses   registered tests H1-H4 with robustness checks -> reports/tables/*.csv
 predict      H5, prediction before the AI answers; cost: what repair episodes cost (RQ5)
 website      export the numbers behind the page in web/
+figures      result figures from the published tables (needs no private data)
 """
 from __future__ import annotations
 
@@ -55,7 +56,7 @@ def load_turns() -> pd.DataFrame:
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(prog="miscomm")
-    ap.add_argument("command", choices=["ingest", "eda", "all", "gold-sample", "label", "annotate", "agreement", "hypotheses", "predict", "cost", "website"])
+    ap.add_argument("command", choices=["ingest", "eda", "all", "gold-sample", "label", "annotate", "agreement", "hypotheses", "predict", "cost", "website", "figures"])
     ap.add_argument("--platforms", nargs="*", help="subset of platforms to ingest")
     ap.add_argument("--round", type=int, choices=[1, 2, 3], default=1,
                     help="labelling round: 1 first, 2 retest, 3 development items again (label, agreement)")
@@ -119,6 +120,10 @@ def main(argv: list[str] | None = None) -> None:
 
         out = website.run(load_turns())
         print(pd.DataFrame(out["rates"]).T, out["text"], sep="\n")
+    if args.command == "figures":
+        from . import figures
+
+        figures.run()
 
 
 if __name__ == "__main__":

@@ -1,0 +1,8 @@
+platform,n,signals,panel_rate_with_signal,panel_rate_without_signal,kappa
+all,7608,286,0.2657,0.1953,0.0231
+chatgpt,3065,56,0.2500,0.1771,0.0137
+claude_ai,188,2,,0.2527,
+claude_code,246,23,0.1739,0.1480,0.0204
+codex,1543,97,0.2062,0.1729,0.0182
+cursor,1070,108,0.3426,0.2453,0.0580
+gemini,1496,0,,0.2213,

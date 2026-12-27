@@ -5,7 +5,9 @@ import numpy as np
 import pandas as pd
 
 from . import confirm, config
-from .outcome import add_outcomes, load_panel, panel_labels
+from .agreement import cohen_kappa
+from .outcome import LAYER_A, add_outcomes, load_panel, panel_labels
+from .website import task_rates
 
 # Order of agreement with the hand labels (deviations 7 and 9); the first breaks ties.
 RANKING = ["google", "anthropic", "openai"]
@@ -55,6 +57,17 @@ def rates(d: pd.DataFrame, by: str) -> pd.DataFrame:
     return out[out.n >= 30].assign(by=by).rename(columns={by: "level"})
 
 
+def signal_agreement(d: pd.DataFrame) -> pd.DataFrame:
+    """Registered convergent validity: platform signals against panel labels where both are observable."""
+    d = d[d.Y_B.notna()].assign(signal=lambda x: x[list(LAYER_A)].any(axis=1))
+    rows = []
+    for name, g in [("all", d), *d.groupby("platform")]:
+        s, b = g.signal, g.Y_B.eq(1)
+        rows.append({"platform": name, "n": len(g), "signals": int(s.sum()), "panel_rate_with_signal": b[s].mean() if s.sum() >= 10 else np.nan,
+                     "panel_rate_without_signal": b[~s].mean(), "kappa": cohen_kappa(s, b) if s.sum() >= 10 else np.nan})
+    return pd.DataFrame(rows)
+
+
 def run(df: pd.DataFrame) -> pd.DataFrame:
     d = frames(df)
     main = d["registered"].copy()
@@ -68,6 +81,8 @@ def run(df: pd.DataFrame) -> pd.DataFrame:
     confirm.h2a_by_platform(main).rename_axis("platform").to_csv(config.TABLES_DIR / "h2a_by_platform.csv", float_format="%.5g")
     pd.concat([rates(main, b) for b in ("platform", "family", "lang", "task_type", "si_quartile", "month")])[
         ["by", "level", "n", "repair_rate", "panel_rate"]].to_csv(config.TABLES_DIR / "repair_rates.csv", index=False, float_format="%.4f")
+    pd.DataFrame(task_rates(main)).T.rename_axis("task_type").to_csv(config.TABLES_DIR / "repair_rate_by_task.csv", float_format="%.4f")
+    signal_agreement(main).to_csv(config.TABLES_DIR / "signal_vs_panel.csv", index=False, float_format="%.4f")
     kinds = main[main.Y_B.eq(1)].groupby("family").b_category.value_counts(normalize=True).unstack(0)
     kinds.to_csv(config.TABLES_DIR / "repair_types_by_family.csv", float_format="%.4f")
     return out
