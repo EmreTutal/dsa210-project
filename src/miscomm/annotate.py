@@ -38,6 +38,8 @@ BATCH = 20
 WORKERS = 3
 TIMEOUT_S = 300
 MAX_FAILED_BATCHES = 3
+MAX_REFUSED_BATCHES = 12  # per run; more would mean the provider objects to the task itself
+REFUSAL = re.compile(r"can't help with this|legal/aup|content safety filters")
 # Billing must stay on the subscriptions, and no wrapper or parent session may leak in.
 AGY_TRANSCRIPTS = Path.home() / ".gemini" / "antigravity-cli" / "brain"
 UUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
@@ -278,15 +280,26 @@ def match_batch(answer: dict, batch: list[dict], task: str) -> list[dict]:
     return records
 
 
+def refused_path(path: Path) -> Path:
+    return path.with_suffix(".refused.json")
+
+
+def load_refused(path: Path) -> list[str]:
+    """Items in batches a provider's safety filter declined. They are never sent to it again."""
+    file = refused_path(path)
+    return json.loads(file.read_text()) if file.exists() else []
+
+
 def annotate(items: list[dict], task: str, annotator: Annotator, path: Path, max_batches: int | None = None,
              call: Callable[[Annotator, str, str], tuple[dict, dict]] = call_cli) -> dict:
     """Annotate items missing from `path`. Stops early when a CLI keeps failing (e.g. usage limit)."""
     done = {json.loads(line)["item_id"] for line in path.read_text().splitlines()} if path.exists() else set()
-    todo = [i for i in items if i["item_id"] not in done]
+    refused = load_refused(path)
+    todo = [i for i in items if i["item_id"] not in done and i["item_id"] not in set(refused)]
     order = np.random.default_rng(gold.SEED).permutation(len(todo))  # neighbours are unrelated turns
     batches = [[todo[i] for i in order[s : s + BATCH]] for s in range(0, len(todo), BATCH)][:max_batches]
     path.parent.mkdir(parents=True, exist_ok=True)
-    saved = failed = 0
+    saved = failed = declined = 0
     error = None
 
     with ThreadPoolExecutor(WORKERS) as pool, open(path, "a", encoding="utf-8") as fh:
@@ -298,17 +311,23 @@ def annotate(items: list[dict], task: str, annotator: Annotator, path: Path, max
                 try:
                     answer, _ = future.result()
                 except CliError as err:
-                    failed, error = failed + 1, str(err)
+                    error = str(err)
+                    if REFUSAL.search(error):
+                        declined += 1
+                        refused += [i["item_id"] for i in batch]
+                        refused_path(path).write_text(json.dumps(refused))
+                    else:
+                        failed += 1
                     continue
                 at = datetime.now(timezone.utc).isoformat()
                 for record in match_batch(answer, batch, task):
                     fh.write(json.dumps({**record, "model": annotator.model, "at": at}, ensure_ascii=False) + "\n")
                     saved += 1
             fh.flush()
-            if failed >= MAX_FAILED_BATCHES:
+            if failed >= MAX_FAILED_BATCHES or declined >= MAX_REFUSED_BATCHES:
                 break
     return {"already_done": len(items) - len(todo), "saved": saved, "left": len(todo) - saved,
-            "failed_batches": failed, "last_error": error}
+            "failed_batches": failed, "refused_batches": declined, "last_error": error}
 
 
 def scope_keys(df: pd.DataFrame, task: str, scope: str) -> list[str]:

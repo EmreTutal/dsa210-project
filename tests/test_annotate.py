@@ -155,3 +155,22 @@ def test_dry_run_is_the_default_and_starts_no_process(monkeypatch, capsys):
     monkeypatch.setattr(ann.subprocess, "run", lambda *a, **k: pytest.fail("process started in a dry run"))
     ann.run(None)
     assert "nothing sent" in capsys.readouterr().out
+
+
+def test_refused_batches_are_skipped_and_never_sent_again(tmp_path, monkeypatch):
+    monkeypatch.setattr(ann, "BATCH", 1)
+    items = [dict.fromkeys(ann.TASKS["prompt"]["fields"], f"text {n}") | {"item_id": f"i{n}"} for n in range(8)]
+    sent = []
+
+    def call(annotator, task, prompt):
+        sent.append(prompt)
+        if "text 3" in prompt:
+            raise ann.CliError("blocked by content safety filters")
+        return {"labels": [{"id": 1, "task_type": "other", "specificity": 3}]}, {}
+
+    path = tmp_path / "x.jsonl"
+    out = ann.annotate(items, "prompt", ann.PANEL["google"], path, call=call)
+    assert (out["saved"], out["refused_batches"], out["failed_batches"]) == (7, 1, 0)
+    assert ann.load_refused(path) == ["i3"]
+    sent.clear()
+    assert ann.annotate(items, "prompt", ann.PANEL["google"], path, call=call)["saved"] == 0 and sent == []
